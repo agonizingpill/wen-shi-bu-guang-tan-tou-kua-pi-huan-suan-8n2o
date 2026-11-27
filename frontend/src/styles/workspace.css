@@ -48,7 +48,7 @@ details summary { cursor: pointer; }
   .rail { padding: 0.8rem; gap: 0.6rem; }
   .brand { display: flex; align-items: center; gap: 0.5rem; }
   .brand .stem { font-size: 1.4rem; }
-  .rail nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rail nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .rail nav a { font-size: 0.74rem; padding: 0.38rem 0.25rem; }
   .operator { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   #content { padding: 1rem; }

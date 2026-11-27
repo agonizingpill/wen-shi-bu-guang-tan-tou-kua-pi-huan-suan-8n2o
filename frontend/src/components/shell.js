@@ -3,7 +3,7 @@ import {escape} from '../utils/format.js';
 
 const pages = [
   ['probes', '探头标本'], ['segments', '亮暗见证'],
-  ['calibrations', '分位换算'], ['readings', '早班交接'],
+  ['calibrations', '分位换算'], ['trials', '封存盲测'], ['readings', '早班交接'],
 ];
 
 export function shell(current, operator, notice) {

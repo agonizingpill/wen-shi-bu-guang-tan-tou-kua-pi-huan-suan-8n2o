@@ -3,12 +3,13 @@ import {showLogin} from './pages/login.js';
 import {showProbes} from './pages/probes.js';
 import {showSegments} from './pages/segments.js';
 import {showCalibrations} from './pages/calibrations.js';
+import {showTrials} from './pages/trials.js';
 import {showReadings} from './pages/readings.js';
 import {notify, profile, setSession, takeNotice} from './store.js';
 import {escape} from './utils/format.js';
 
 const root = document.querySelector('#app');
-const pages = {probes: showProbes, segments: showSegments, calibrations: showCalibrations, readings: showReadings};
+const pages = {probes: showProbes, segments: showSegments, calibrations: showCalibrations, trials: showTrials, readings: showReadings};
 
 async function show() {
   const [name, query] = location.hash.slice(1).split('?');

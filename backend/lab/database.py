@@ -21,6 +21,6 @@ def session_dependency() -> Iterator[Session]:
 
 def initialize():
     from . import calibration_models, identity_models, readings_models
-    from . import installation_models, segment_models
+    from . import installation_models, segment_models, trial_models
 
     Base.metadata.create_all(engine)

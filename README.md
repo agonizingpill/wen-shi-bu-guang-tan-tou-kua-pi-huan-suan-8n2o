@@ -10,9 +10,9 @@
 
 | 账号 | 角色 | 页面与典型动作 |
 |---|---|---|
-| yu | technician · 采样岗 | 登记亮暗段、申报拟合、抄录现场读数 |
-| tang | supervisor · 校准班长 | 登记或暂停探头、签署或作废待见证段、签发换算、抄录读数 |
-| lin | viewer · 育苗查阅 | 核对安装和见证、浏览系数、下载交接 CSV |
+| yu | technician · 采样岗 | 登记亮暗段、申报拟合、盲测报名、抄录现场读数 |
+| tang | supervisor · 校准班长 | 登记或暂停探头、签署或作废待见证段、签发换算、登记封存批次并揭封、抄录读数 |
+| lin | viewer · 育苗查阅 | 核对安装和见证、浏览系数与盲测结果、下载交接 CSV |
 
 三个演示账号的密码都是 `SeedLight2026!`。部署到共享环境前更换 DB 和 JWT 凭据，并关闭演示 seed。
 
@@ -32,6 +32,12 @@
 每个窗口按探头、档位、基准日期隔离，至少连续三个已签字的十分钟段。每段最后一对读数作为留出点。训练原始和基准光照分别拟合 `QuantileTransformer(output_distribution="uniform")`，取最多 17 个经验分位节点。用原读数的经验概率在基准分位表逆插值，换算为 lx。版本存储训练与留出点数、留出原始及校准 MAE、Pearson 同秒趋势、输入 SHA256 及固定种子 77。样本范围不足 100 lx 或同秒 Pearson 小于 0.85 会拒绝拟合。交接时对时间和读数均禁止外推。
 
 签证后的参考段禁止改动。班长只能在相同日期、档位和时段替换现行版本。切换用安装点行锁、现行槽唯一约束和单事务，写入读数也锁同一安装点。旧读数凭证继续引用原换算。
+
+## 封存盲测
+
+班长把一批同探头同档的封存实测登记为盲测批次，此时只可见点数，基准读数查不到。采样岗在揭封前为已拟合的版本报名；报名与揭封都锁同一批次行，揭封那一刻已报上的版本才进名单，之后报名即被拒。封存实测存独立表，任何拟合路径都不读取，始终不进训练。
+
+揭封后后台按原名单和原实测逐版出分：用整批实测算换算后的平均绝对误差，有一点原始读数超出该版量程（分位节点范围）就判该版未通过。出分中断后恢复时沿用原名单与实测继续，全部版本评完才同事务公布榜单和实测明细。
 
 ## 运行
 
@@ -64,6 +70,6 @@ docker compose down -v --remove-orphans
 | SEED_DEMO | 启动后插入缺少的演示自然键；现有记录保留 |
 | REDIS_URL / DATABASE_URL | 本地开发可覆盖内部连接 |
 
-目录 `backend/lab` 按安装、见证、候选签发和读数组织。数据库初建由 ORM 模型生成。脚本和演示采样值在 `backend/scripts`。`frontend/src` 按 API、页面、状态和业务组件组织。档位和状态由后端 `lab/constants.py` 约束，分别用于 `segment_schema.py`、`segment_service.py`、`calibration_schema.py`、`calibration_service.py` 和 `readings.py`。前端映射位于 `src/constants.js`，由 `components/common.js`、`components/shell.js`、`pages/segments.js`、`pages/calibrations.js` 和 `pages/readings.js` 消费。
+目录 `backend/lab` 按安装、见证、候选签发、读数和封存盲测组织。数据库初建由 ORM 模型生成。脚本和演示采样值在 `backend/scripts`。`frontend/src` 按 API、页面、状态和业务组件组织。档位和状态由后端 `lab/constants.py` 约束，分别用于 `segment_schema.py`、`segment_service.py`、`calibration_schema.py`、`calibration_service.py`、`trial_service.py` 和 `readings.py`。前端映射位于 `src/constants.js`，由 `components/common.js`、`components/shell.js`、`pages/segments.js`、`pages/calibrations.js`、`pages/trials.js` 和 `pages/readings.js` 消费。
 
 代码在本地批次内交付。当前仓库未指定单独的开源许可证。

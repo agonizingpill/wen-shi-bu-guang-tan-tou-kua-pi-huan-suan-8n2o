@@ -9,6 +9,7 @@ from sqlalchemy import text
 from .calibration_service import try_fit
 from .database import open_session
 from .settings import CHANNEL, REDIS_URL
+from .trial_service import try_score
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("light.worker")
@@ -22,6 +23,7 @@ def main():
             with open_session() as db:
                 db.execute(text("SELECT 1"))
                 processed = try_fit(db)
+                processed = try_score(db) or processed
             queue.ping()
             beat.touch()
             if not processed:

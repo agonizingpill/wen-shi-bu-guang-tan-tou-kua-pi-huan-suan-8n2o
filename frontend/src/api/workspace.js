@@ -17,4 +17,9 @@ export const workspace = token => ({
   readings: () => request('/readings', {token}),
   convert: data => request('/readings', {token, method: 'POST', data}),
   export: day => request(`/readings/export?day=${encodeURIComponent(day)}`, {token, raw: true}),
+  trials: id => request(`/trials${id ? `?probe_id=${id}` : ''}`, {token}),
+  trial: id => request(`/trials/${id}`, {token}),
+  seal: data => request('/trials', {token, method: 'POST', data}),
+  enroll: (id, calibration_id) => request(`/trials/${id}/entries`, {token, method: 'POST', data: {calibration_id}}),
+  unseal: id => request(`/trials/${id}/unseal`, {token, method: 'POST'}),
 });

@@ -24,3 +24,15 @@ class CalibrationState(StrEnum):
     REJECTED = "rejected"
     ACTIVE = "active"
     RETIRED = "retired"
+
+
+class TrialState(StrEnum):
+    SEALING = "sealing"
+    SCORING = "scoring"
+    PUBLISHED = "published"
+
+
+class EntryState(StrEnum):
+    PENDING = "pending"
+    PASSED = "passed"
+    FAILED = "failed"
